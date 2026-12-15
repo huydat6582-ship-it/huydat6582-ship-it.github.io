@@ -146,7 +146,7 @@ main{max-width:1240px;margin:auto;padding:16px;display:grid;grid-template-column
 <h2 id="h-nhap">1. Nhập kết quả</h2>
 <div class="row">
 <label>Ngày xổ<input type="date" id="date"></label>
-<label>Khổ giấy<select id="paper"><option value="a4">A4 – 1 tờ dò</option><option value="a4l2">A4 ngang – 2 tờ dò</option><option value="a44">A4 – 4 tờ dò (cắt ra phát khách)</option><option value="a5">A5 – 1 tờ dò</option></select></label>
+<label>Khổ giấy<select id="paper"><option value="a4">A4 – 1 tờ dò</option><option value="a4l2">A4 ngang – 2 tờ dò</option><option value="a44">A4 – 4 tờ dò (cắt ra phát khách)</option><option value="a46">A4 – 6 tờ dò (cắt ra phát khách)</option><option value="a5">A5 – 1 tờ dò</option></select></label>
 <label>Kiểu tờ dò<select id="style"><option value="">Mặc định (có màu)</option><option value="plain">Không nền (tiết kiệm mực)</option><option value="classic">Cổ điển (đen trắng, chữ có chân)</option></select></label>
 </div>
 <div class="row">
@@ -273,6 +273,30 @@ main{max-width:1240px;margin:auto;padding:16px;display:grid;grid-template-column
   .pcell>div{background:#fff;color:#1a1a1a;padding:18px 18px 14px;width:532px;font-family:'Be Vietnam Pro',sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
+<style>
+#pdlg{border:0;border-radius:14px;padding:0;max-width:min(640px,94vw);width:100%;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#pdlg::backdrop{background:rgba(0,0,0,.45)}
+#pdlg h2{margin:0;background:#B3121B;color:#fff;font:600 20px/1.2 Oswald,sans-serif;padding:14px 16px}
+#pdlg .bd{padding:14px 16px 16px}
+#p-tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px}
+#p-tabs button{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+#p-tabs button[aria-pressed=true]{background:#B3121B;color:#fff;border-color:#B3121B}
+#p-lays{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:14px 0}
+.pl{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border:2px solid var(--line);border-radius:12px;cursor:pointer;text-align:center;font-size:14px}
+.pl:has(input:checked){border-color:#B3121B;background:light-dark(#FFF3C4,#3a2a10)}
+.pl input{width:20px;height:20px;accent-color:#B3121B}
+#pdlg .ft{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+#pdlg .ft label{margin-right:auto;display:flex;gap:8px;align-items:center;font-size:14px;min-height:44px}
+</style>
+<dialog id="pdlg" aria-labelledby="pdlg-t">
+<h2 id="pdlg-t">Tùy chọn in vé dò</h2>
+<div class="bd">
+<div id="p-tabs" role="group" aria-label="Kiểu bản in"><button type="button" data-sty="">Bản in mặc định</button><button type="button" data-sty="plain">Bản in không nền</button><button type="button" data-sty="classic">Bản in cổ điển</button></div>
+<div id="p-lays" role="radiogroup" aria-label="Số bảng trên một tờ giấy"></div>
+<p class="note" style="margin:0 0 12px">Chọn kiểu bản in và số bảng rồi bấm In. Khi in, đặt khổ giấy A4 và bật "In hình nền" (Background graphics) để giữ màu.</p>
+<div class="ft"><label><input type="checkbox" id="p-save" checked style="width:20px;height:20px;accent-color:#B3121B"> Lưu lại tùy chọn in</label><button type="button" class="ghost" id="p-cancel">Hủy</button><button type="button" class="pri" id="p-go">In</button></div>
+</div>
+</dialog>
 <style id="page-css"></style>
 <div id="print-area" aria-hidden="true"></div>
 
@@ -409,7 +433,7 @@ $('pdf').addEventListener('click',async()=>{
   }catch(e){$('msg').textContent='Không tạo được PDF. Kiểm tra mạng rồi thử lại.'}
 });
 /* ---- In trực tiếp ---- */
-const LAY={a4:{f:'a4',o:'p',c:1,r:1,w:194,h:281},a4l2:{f:'a4',o:'l',c:2,r:1,w:281,h:194},a44:{f:'a4',o:'p',c:2,r:2,w:194,h:281},a5:{f:'a5',o:'p',c:1,r:1,w:132,h:194}};
+const LAY={a4:{f:'a4',o:'p',c:1,r:1,w:194,h:281},a4l2:{f:'a4',o:'l',c:2,r:1,w:281,h:194},a44:{f:'a4',o:'p',c:2,r:2,w:194,h:281},a46:{f:'a4',o:'p',c:3,r:2,w:194,h:281},a5:{f:'a5',o:'p',c:1,r:1,w:132,h:194}};
 function lay(){if(st.paper==='a4x2')st.paper='a4l2';return LAY[st.paper]||LAY.a4}
 function applyStyle(){$('sheet').className='sheet'+(st.style?' st-'+st.style:'')}
 $('style').addEventListener('change',e=>{st.style=e.target.value;save();applyStyle()});
@@ -424,7 +448,25 @@ function printNow(){
   for(let i=0;i<L.c*L.r;i++){const cell=document.createElement('div');cell.className='pcell';cell.style.height=(L.h/L.r-2)+'mm';const cl=sh.cloneNode(true);cl.removeAttribute('id');cl.style.zoom=z;cell.appendChild(cl);pa.appendChild(cell)}
   setTimeout(()=>window.print(),120);
 }
-$('printnow').addEventListener('click',printNow);
+/* Hộp thoại tùy chọn in */
+const PL=[['a44','In 4 bảng / A4',2,2,0],['a46','In 6 bảng / A4',3,2,0],['a4','In 1 bảng / A4',1,1,0],['a4l2','In 2 bảng / A4 ngang',2,1,1]];
+function icon(c,r,l){const W=l?84:60,H=l?60:84,cw=(W-8)/c,ch=(H-8)/r;let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><rect x=".5" y=".5" width="${W-1}" height="${H-1}" fill="#fff" stroke="#555"/>`;let n=1;for(let y=0;y<r;y++)for(let x=0;x<c;x++){const X=4+x*cw,Y=4+y*ch;s+=`<rect x="${X+1}" y="${Y+1}" width="${cw-2}" height="${ch-2}" fill="#FFF3C4" stroke="#B3121B"/>`;for(let q=1;q<5;q++)s+=`<line x1="${X+3}" x2="${X+cw-3}" y1="${Y+ch*q/5}" y2="${Y+ch*q/5}" stroke="#bbb"/>`;s+=`<text x="${X+cw/2}" y="${Y+ch/2+Math.min(cw,ch)*.22}" font-size="${Math.min(cw,ch)*.6}" font-weight="700" fill="#1550c8" text-anchor="middle" font-family="Arial">${n++}</text>`}return s+'</svg>'}
+$('p-lays').innerHTML=PL.map(([v,t,c,r,l])=>`<label class="pl"><input type="radio" name="play" value="${v}">${icon(c,r,l)}<span>${t}</span></label>`).join('');
+let pSty='';
+function pTabs(){document.querySelectorAll('#p-tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sty===pSty))}
+$('p-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pSty=b.dataset.sty;pTabs()});
+function openPrint(){
+  pSty=st.style||'';pTabs();
+  const p=(st.paper==='a4x2'?'a4l2':st.paper)||'a44';const rb=document.querySelector(`#p-lays input[value="${PL.some(x=>x[0]===p)?p:'a44'}"]`);if(rb)rb.checked=true;
+  const d=$('pdlg');if(d.showModal)d.showModal();else printNow();
+}
+$('p-cancel').addEventListener('click',()=>$('pdlg').close());
+$('p-go').addEventListener('click',()=>{
+  const v=(document.querySelector('#p-lays input:checked')||{}).value||'a44',keep=$('p-save').checked,old=[st.paper,st.style];
+  st.paper=v;st.style=pSty;applyStyle();$('pdlg').close();printNow();
+  if(keep){save();$('paper').value=v;$('style').value=pSty}else{st.paper=old[0];st.style=old[1];setTimeout(applyStyle,300)}
+});
+$('printnow').addEventListener('click',openPrint);
 /* ---- Trang web: kết quả, dò vé, lịch, liên hệ ---- */
 const TIEN={g8:100000,g7:200000,g6:400000,g5:1000000,g4:3000000,g3:10000000,g2:15000000,g1:30000000,db:2000000000};
 const vnd=n=>n.toLocaleString('vi-VN')+'đ';
@@ -455,7 +497,7 @@ function renderKQ(){
     return;
   }
   $('kq-main').innerHTML=`<div class="kqbox"><div class="tt">KẾT QUẢ XỔ SỐ MIỀN NAM - ${fmt(kqd)}</div>${kqTable(r,kqd,hits)}</div><div class="acts"><button class="pri" type="button" id="kq-print">In vé dò ngày này</button><a class="ghost" href="#in-to-do" id="kq-opt" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;text-decoration:none">Chọn khổ giấy, kiểu tờ dò</a></div>`;
-  $('kq-print').addEventListener('click',()=>{cur=kqd;tab=0;all();printNow()});
+  $('kq-print').addEventListener('click',()=>{cur=kqd;tab=0;all();openPrint()});
   $('kq-opt').addEventListener('click',()=>{cur=kqd;tab=0;all()});
   $('kq-loto').innerHTML=loto(r);
 }
