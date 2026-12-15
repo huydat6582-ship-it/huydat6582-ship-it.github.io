@@ -502,6 +502,7 @@ function renderKQ(){
     const ds=dates();
     $('kq-main').innerHTML=`<div class="empty">${loaded?'Chưa có kết quả ngày '+fmt(kqd)+'. Kết quả miền Nam thường có sau 16h35.':'Đang tải kết quả…'}${loaded&&ds.length?`<p><button class="sec" type="button" id="kq-last">Xem kết quả mới nhất (${fmt(ds[0])})</button></p>`:''}</div>`;
     $('kq-loto').innerHTML='';
+    if(loaded&&typeof fillMissing==='function'&&kqd<today())fillMissing(kqd);
     const b=$('kq-last');if(b)b.addEventListener('click',()=>{kqd=dates()[0];hits.clear();renderKQ()});
     return;
   }
@@ -593,58 +594,56 @@ db={
 };
 dl={save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
 
-/* ---- Lấy kết quả trực tiếp từ dịch vụ chia sẻ của Xổ số Minh Ngọc, hiển thị theo giao diện riêng ---- */
-let mnAt=0,mnData=null,navTouched=false,mnTimer=null;
+/* ---- Lấy kết quả từ dịch vụ chia sẻ của Xổ số Minh Ngọc (từng đài), hiển thị theo giao diện riêng ---- */
+let mnAt=0,mnData=null,navTouched=false,mnQ=Promise.resolve();const tried={};
 const CLS={g8:'giai8',g7:'giai7',g6:'giai6',g5:'giai5',g4:'giai4',g3:'giai3',g2:'giai2',g1:'giai1',db:'giaidb'};
-const NEED={g8:1,g7:1,g6:3,g5:1,g4:7,g3:2,g2:1,g1:1,db:1},LEN={g8:2,g7:3,g6:4,g5:4,g4:5,g3:5,g2:5,g1:5,db:6};
+const LEN={g8:2,g7:3,g6:4,g5:4,g4:5,g3:5,g2:5,g1:5,db:6};
+const SLUG={'TP.HCM':'tp-hcm','Đồng Tháp':'dong-thap','Cà Mau':'ca-mau','Bến Tre':'ben-tre','Vũng Tàu':'vung-tau','Bạc Liêu':'bac-lieu','Đồng Nai':'dong-nai','Cần Thơ':'can-tho','Sóc Trăng':'soc-trang','Tây Ninh':'tay-ninh','An Giang':'an-giang','Bình Thuận':'binh-thuan','Vĩnh Long':'vinh-long','Bình Dương':'binh-duong','Trà Vinh':'tra-vinh','Long An':'long-an','Bình Phước':'binh-phuoc','Hậu Giang':'hau-giang','Tiền Giang':'tien-giang','Kiên Giang':'kien-giang','Đà Lạt':'da-lat'};
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.body.appendChild(s)})}
-function parseMN(){
-  const box=$('box_kqxs_minhngoc');if(!box)return null;
-  const dbs=box.querySelectorAll('.giaidb');if(!dbs.length)return null;
-  const D=dbs.length,txt=t=>(t||'').replace(/\s+/g,' ').trim();
-  const dai=[...box.querySelectorAll('.tinh')].slice(0,D).map(e=>txt(e.textContent).replace(/^TP\.\s*HCM$/i,'TP.HCM'));
-  const kh=[...box.querySelectorAll('.matinh')].slice(0,D).map(e=>txt(e.textContent));
-  const res={};let got=0,ok=true;
-  for(const k in CLS){const cells=[...box.querySelectorAll('.'+CLS[k])].slice(0,D);
-    cells.forEach((c,i)=>{const divs=[...c.querySelectorAll('div')].filter(d=>!d.querySelector('div'));let a=(divs.length?divs.map(d=>d.textContent):(c.textContent.match(/\d+/g)||[])).map(v=>clean(v)).filter(v=>v.length===LEN[k]);
-      res[i]=res[i]||{};res[i][k]=a;got+=a.length;if(a.length!==NEED[k])ok=false});
-    if(cells.length<D)ok=false;}
-  while(dai.length<D)dai.push('Đài '+(dai.length+1));
-  const m=box.textContent.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-  const date=m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):today();
-  const n=new Date();
-  return{date,full:ok,got,total:18*D,data:{dai,kh,res,luc:String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+' (trực tiếp)',nguon:['Xổ số Minh Ngọc']}};
+let mnReady=null;
+function ensureMN(){if(!mnReady){Object.assign(window,{bgcolor:'#ffffff',titlecolor:'#B3121B',titlebgcolor:'#ffffff',dbcolor:'#8B0A0A',kqwidth:'100%',fsize:'14px'});mnReady=window.jQuery?Promise.resolve():loadScript('https://cdnjs.cloudflare.com/ajax/libs/jquery/1.12.4/jquery.min.js')}return mnReady}
+function loadOne(src){return new Promise(res=>{const box=$('box_kqxs_minhngoc');box.innerHTML='';const s=document.createElement('script');let done=false,iv;
+  const fin=()=>{if(done)return;done=true;clearInterval(iv);s.remove();const t=box.querySelector('table.bkqtinhmiennam_mini');if(!t)return res(null);
+    const title=(box.querySelector('.box_kqxs_mini .title')||{}).textContent||'',m=title.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    const r={},k0=((t.querySelector('td.ngay')||{}).textContent||'').replace(/Loại vé:?/i,'').trim();let got=0;
+    for(const k in CLS){const td=t.querySelector('td.'+CLS[k]);r[k]=((td&&td.textContent.match(/\d+/g))||[]).filter(v=>v.length===LEN[k]);got+=r[k].length}
+    res({date:m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):'',kh:k0,r,got})};
+  s.onerror=fin;iv=setInterval(()=>{if(box.querySelector('table.bkqtinhmiennam_mini'))setTimeout(fin,250)},200);setTimeout(fin,12000);s.src=src;document.body.appendChild(s)})}
+function fetchDay(dt){
+  const job=mnQ.then(async()=>{
+    await ensureMN();const names=LICH[wd(dt)],[y,m,d]=dt.split('-'),isToday=dt===today();
+    const out={dai:[],kh:[],res:{},nguon:['Xổ số Minh Ngọc']};let got=0;
+    for(let i=0;i<names.length;i++){const n=names[i],sl=SLUG[n];out.dai.push(n);out.kh.push('');out.res[i]={};
+      if(!sl)continue;
+      const p=await loadOne('https://www.minhngoc.net.vn/getkqxs/'+sl+(isToday?'':'/'+d+'-'+m+'-'+y)+'.js?t='+Date.now());
+      if(p&&p.date===dt){out.res[i]=p.r;out.kh[i]=p.kh;got+=p.got}}
+    const n=new Date();out.luc=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+    return{date:dt,data:out,got,total:18*names.length,full:got===18*names.length};
+  });
+  mnQ=job.catch(()=>{});return job;
+}
+function useDay(p){
+  if(!p||!p.full)return;
+  if(!(rem[p.date]&&rem[p.date].res))rem[p.date]=p.data;
+  if(p.date===today()&&(!navTouched||kqd===p.date))kqd=p.date;
+  renderKQ();fillDo();if(cur===p.date&&!$('form').contains(document.activeElement))all();
 }
 function renderTT(){
-  const p=mnData;
-  if(!p){return}
-  const pct=Math.round(p.got/p.total*100);
-  $('tt-main').innerHTML=`<div class="kqbox"><div class="tt">${p.full?'KẾT QUẢ':'TRỰC TIẾP'} XỔ SỐ MIỀN NAM - ${fmt(p.date)}</div>${kqTable(p.data,p.date,new Set())}</div><p class="note">${p.full?'Đã xổ xong. Kết quả đã có ở mục Kết quả xổ số để dò vé và in tờ dò.':'Đang xổ: đã có '+p.got+'/'+p.total+' số ('+pct+'%). Bảng tự cập nhật.'}</p>`;
+  const p=mnData;if(!p)return;
+  if(!p.got){$('tt-main').innerHTML='<div class="empty">Hôm nay ('+THU[wd(p.date)]+', '+fmt(p.date)+') chưa xổ. Miền Nam xổ lúc 16h15: '+LICH[wd(p.date)].join(', ')+'. Trang sẽ tự hiện từng giải khi bắt đầu xổ.</div>';return}
+  $('tt-main').innerHTML=`<div class="kqbox"><div class="tt">${p.full?'KẾT QUẢ':'TRỰC TIẾP'} XỔ SỐ MIỀN NAM - ${fmt(p.date)}</div>${kqTable(p.data,p.date,new Set())}</div><p class="note">${p.full?'Đã xổ xong. Kết quả đã có ở mục Kết quả xổ số để dò vé và in tờ dò.':'Đang xổ: đã có '+p.got+'/'+p.total+' số. Bảng tự cập nhật.'}</p>`;
 }
-function onMN(){
-  const p=parseMN();if(!p||!p.got)return;
-  mnData=p;$('tt-raw').hidden=true;renderTT();
-  if(p.full&&!(rem[p.date]&&rem[p.date].res)){
-    rem[p.date]=p.data;
-    if(!navTouched||kqd===p.date)kqd=p.date;
-    renderKQ();fillDo();if(cur===p.date&&!$('form').contains(document.activeElement))all();
-  }
-}
-let mnDeb=null;
-new MutationObserver(()=>{clearTimeout(mnDeb);mnDeb=setTimeout(onMN,400)}).observe($('box_kqxs_minhngoc'),{childList:true,subtree:true,characterData:true});
 async function pullMN(){
   mnAt=Date.now();
-  try{
-    Object.assign(window,{bgcolor:'#ffffff',titlecolor:'#B3121B',titlebgcolor:'#ffffff',dbcolor:'#8B0A0A',kqwidth:'100%',fsize:'14px'});
-    if(!window.jQuery)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jquery/1.12.4/jquery.min.js');
-    await loadScript('https://www.minhngoc.net.vn/getkqxs/mien-nam.js?t='+Date.now());
-  }catch(e){}
-  clearTimeout(mnTimer);
-  mnTimer=setTimeout(()=>{if(!mnData){$('tt-main').innerHTML='<div class="empty">Chưa đọc được bảng kết quả theo giao diện của trang. Bảng gốc được hiện bên dưới.</div>';$('tt-raw').hidden=false}},15000);
+  try{const p=await fetchDay(today());mnData=p;renderTT();useDay(p)}catch(e){if(!mnData)$('tt-main').innerHTML='<div class="empty">Chưa lấy được kết quả. Kiểm tra mạng rồi tải lại trang.</div>'}
 }
-function mnLoop(){const n=new Date(),m=n.getHours()*60+n.getMinutes(),live=m>=16*60+10&&m<16*60+55;
-  if(live&&Date.now()-mnAt>60000&&!(mnData&&mnData.full&&mnData.date===today()))pullMN();}
-setInterval(mnLoop,20000);
+async function fillMissing(dt){
+  if(tried[dt]||dt>today())return;tried[dt]=1;
+  try{const p=await fetchDay(dt);useDay(p)}catch(e){}
+}
+function mnLoop(){const n=new Date(),m=n.getHours()*60+n.getMinutes(),live=m>=16*60+12&&m<16*60+55;
+  if(live&&Date.now()-mnAt>30000&&!(mnData&&mnData.full&&mnData.date===today()))pullMN();}
+setInterval(mnLoop,10000);
 ['kq-prev','kq-next','kq-date'].forEach(id=>$(id).addEventListener(id==='kq-date'?'change':'click',()=>{navTouched=true}));
 pullMN();
 
