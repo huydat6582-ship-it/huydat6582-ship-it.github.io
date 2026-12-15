@@ -635,11 +635,12 @@ new MutationObserver(()=>{clearTimeout(mnDeb);mnDeb=setTimeout(onMN,400)}).obser
 async function pullMN(){
   mnAt=Date.now();
   try{
+    Object.assign(window,{bgcolor:'#ffffff',titlecolor:'#B3121B',titlebgcolor:'#ffffff',dbcolor:'#8B0A0A',kqwidth:'100%',fsize:'14px'});
     if(!window.jQuery)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jquery/1.12.4/jquery.min.js');
     await loadScript('https://www.minhngoc.net.vn/getkqxs/mien-nam.js?t='+Date.now());
   }catch(e){}
   clearTimeout(mnTimer);
-  mnTimer=setTimeout(()=>{if(!mnData){$('tt-main').innerHTML='<div class="empty">Chưa đọc được bảng kết quả theo giao diện của trang. Bảng gốc được hiện bên dưới.</div>';$('tt-raw').hidden=false}},25000);
+  mnTimer=setTimeout(()=>{if(!mnData){$('tt-main').innerHTML='<div class="empty">Chưa đọc được bảng kết quả theo giao diện của trang. Bảng gốc được hiện bên dưới.</div>';$('tt-raw').hidden=false}},15000);
 }
 function mnLoop(){const n=new Date(),m=n.getHours()*60+n.getMinutes(),live=m>=16*60+10&&m<16*60+55;
   if(live&&Date.now()-mnAt>60000&&!(mnData&&mnData.full&&mnData.date===today()))pullMN();}
