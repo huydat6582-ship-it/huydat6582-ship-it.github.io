@@ -31,7 +31,7 @@ nav.mn{background:#8E0B12;position:sticky;top:0;z-index:5}
 nav.mn .in{max-width:1240px;margin:auto;display:flex;overflow-x:auto;padding:0 8px}
 nav.mn a{flex:none;color:#fff;text-decoration:none;font:600 16px/1 Oswald,sans-serif;padding:15px 14px;white-space:nowrap;border-bottom:3px solid transparent}
 nav.mn a[aria-current=page]{color:var(--yel);border-bottom-color:var(--yel)}
-.view[hidden]{display:none!important}
+.view[hidden],#live[hidden]{display:none!important}
 .wrap{max-width:1240px;margin:auto;padding:16px}
 </style>
 <header class="top"><div class="in">
@@ -40,7 +40,7 @@ nav.mn a[aria-current=page]{color:var(--yel);border-bottom-color:var(--yel)}
 <div class="ph" id="hdr-ph" hidden>Liên hệ<b id="hdr-phone"></b></div>
 </div></header>
 <nav class="mn" aria-label="Mục chính"><div class="in">
-<a href="#ket-qua">Kết quả xổ số</a><a href="#do-ve">Dò vé số</a><a href="#in-to-do">In tờ dò</a><a href="#lich">Lịch xổ &amp; giải thưởng</a><a href="#lien-he">Liên hệ</a>
+<a href="#ket-qua">Kết quả xổ số</a><a href="#truc-tiep">Trực tiếp</a><a href="#do-ve">Dò vé số</a><a href="#in-to-do">In tờ dò</a><a href="#lich">Lịch xổ &amp; giải thưởng</a><a href="#lien-he">Liên hệ</a>
 </div></nav>
 
 <style>
@@ -80,6 +80,7 @@ nav.mn a[aria-current=page]{color:var(--yel);border-bottom-color:var(--yel)}
 <input type="date" id="kq-date" aria-label="Chọn ngày xem kết quả">
 <button type="button" id="kq-next" aria-label="Ngày sau">Ngày sau ›</button>
 </div>
+<a id="live" href="#truc-tiep" hidden style="display:block;background:#B3121B;color:#fff;text-decoration:none;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-weight:600"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#FFD93B;margin-right:8px"></span>Đang xổ trực tiếp miền Nam – bấm để xem từng giải</a>
 <div class="kqgrid">
 <div id="kq-main"><div class="empty">Đang tải kết quả…</div></div>
 <div class="side">
@@ -98,6 +99,12 @@ nav.mn a[aria-current=page]{color:var(--yel);border-bottom-color:var(--yel)}
 .res h3{font:700 26px/1.1 Oswald,sans-serif;margin:0 0 8px;color:#B3121B}
 .res ul{margin:6px 0 0;padding-left:20px}
 </style>
+<section class="view wrap" id="v-truc-tiep" aria-labelledby="h-tt" hidden>
+<div class="kqbar"><h2 id="h-tt">Xổ số trực tiếp</h2></div>
+<p class="note" style="margin:0 0 12px">Miền Nam xổ lúc 16h15 mỗi ngày. Bảng dưới đây cập nhật từng giải ngay khi xổ, do Xổ số Minh Ngọc cung cấp miễn phí. Sau khoảng 16h50, kết quả đầy đủ cũng có ở mục <a href="#ket-qua" style="color:var(--red)">Kết quả xổ số</a> để dò vé và in tờ dò.</p>
+<div style="background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden"><iframe id="tt-frame" title="Kết quả xổ số trực tiếp từ Xổ số Minh Ngọc" style="width:100%;height:2000px;border:0;display:block" loading="lazy"></iframe></div>
+</section>
+
 <section class="view wrap" id="v-do-ve" aria-labelledby="h-dv" hidden>
 <div class="dv card">
 <h2 id="h-dv" style="font:700 26px/1.1 Oswald,sans-serif;margin:0 0 6px">Dò vé số</h2>
@@ -553,14 +560,17 @@ function showInfo(){
   $('lh-phone').textContent=ph||'Đang cập nhật';$('lh-addr').textContent=ad||'Đang cập nhật';
   $('ft-info').textContent=[ad,ph&&('ĐT/Zalo: '+ph)].filter(Boolean).join(' • ')||'Cung cấp vé số lẻ các đài • Đổi số uy tín, nhanh chóng';
 }
-const VIEWS=['ket-qua','do-ve','in-to-do','lich','lien-he'];
+const VIEWS=['ket-qua','truc-tiep','do-ve','in-to-do','lich','lien-he'];
 function route(){
   const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'ket-qua';
   VIEWS.forEach(x=>{$('v-'+x).hidden=x!==v});
   document.querySelectorAll('nav.mn a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));
   if(v==='do-ve')fillDo();
+  if(v==='truc-tiep'){const f=$('tt-frame');if(!f.src)f.src='https://www.minhngoc.net.vn/free/index.php'}
 }
 window.addEventListener('hashchange',route);
+function liveTick(){const n=new Date(),m=n.getHours()*60+n.getMinutes();$('live').hidden=!(m>=16*60+10&&m<16*60+55)}
+liveTick();setInterval(liveTick,60000);
 async function loadAll(){
   if(!db)return;
   try{const s=await db.collection('ketqua').get();s.docs.forEach(d=>{rem[d.id]=d.data()})}catch(e){}
