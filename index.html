@@ -109,6 +109,7 @@ nav.mn a[aria-current=page]{color:var(--yel);border-bottom-color:var(--yel)}
 <div class="kqbar"><h2 id="h-tt">Xổ số trực tiếp</h2><div class="tabs" id="tt-reg" role="group" aria-label="Chọn miền" style="margin:0;width:100%;order:3"><button type="button" data-reg="mn">Miền Nam 16h15</button><button type="button" data-reg="mt">Miền Trung 17h15</button><button type="button" data-reg="mb">Miền Bắc 18h15</button></div></div>
 <p class="note" style="margin:0 0 12px">Trang tự chọn miền đang xổ. Bảng tự cập nhật từng giải ngay khi xổ, không cần tải lại trang. Xổ xong, kết quả được chuyển sang mục <a href="#ket-qua" style="color:var(--red)">Kết quả xổ số</a> để dò vé và in tờ dò.</p>
 <div id="tt-main"><div class="empty">Đang lấy kết quả…</div></div>
+<div id="tt-live" hidden style="background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:12px"><div style="background:#B3121B;color:#fff;font:600 15px/1.3 'Be Vietnam Pro',sans-serif;padding:8px 12px">Bảng xổ trực tiếp – hiện từng giải ngay khi quay (Xổ số Minh Ngọc)</div><iframe id="tt-frame" title="Bảng xổ số trực tiếp" style="width:100%;height:1150px;border:0;display:block"></iframe></div>
 <div id="tt-raw" hidden style="background:#fff;color:#222;border:1px solid var(--line);border-radius:12px;padding:8px;margin-top:12px;overflow:auto"><div id="box_kqxs_minhngoc"></div></div>
 <p class="note">Nguồn dữ liệu: Xổ số Minh Ngọc (dịch vụ chia sẻ kết quả miễn phí). Hãy đối chiếu kết quả chính thức trước khi đổi thưởng.</p>
 </section>
@@ -695,31 +696,39 @@ function useDay(p){
   if(p.reg==='mn'){fillDo();if(cur===p.date&&!$('form').contains(document.activeElement))all()}
 }
 function curLive(){const m=nowMin();return m<17*60?'mn':m<18*60?'mt':'mb'}
+function showFrame(reg,on){
+  const box=$('tt-live'),f=$('tt-frame'),url='https://www.minhngoc.net.vn/free/xo-so-truc-tiep/'+({mn:'mien-nam',mt:'mien-trung',mb:'mien-bac'}[reg])+'.html';
+  box.hidden=!on;if(on&&f.dataset.u!==url){f.dataset.u=url;f.src=url}
+}
 function renderTT(){
-  const reg=ttReg||curLive(),R=REG[reg],p=live[reg];
+  const reg=ttReg||curLive(),R=REG[reg],p=live[reg],m=nowMin(),inWin=m>=R.win[0]-5&&m<R.win[1];
   document.querySelectorAll('#tt-reg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.reg===reg));
+  showFrame(reg,!(p&&p.confirmed)&&(inWin||(p&&p.got&&!p.full)));
   if(!p){$('tt-main').innerHTML='<div class="empty">Đang lấy kết quả '+R.ten.toLowerCase()+'…</div>';return}
-  if(!p.got){$('tt-main').innerHTML='<div class="empty">Hôm nay ('+THU[wd(p.date)]+', '+fmt(p.date)+') '+R.ten.toLowerCase()+' chưa xổ. Giờ xổ '+R.gio+': '+R.lich(wd(p.date)).join(', ')+'. Trang sẽ tự hiện từng giải khi bắt đầu xổ.</div>';return}
+  if(!p.got){$('tt-main').innerHTML='<div class="ttwait"><b>'+(inWin?'Đang xổ '+R.ten.toLowerCase()+' – xem từng giải ở bảng trực tiếp bên dưới':'Hôm nay ('+THU[wd(p.date)]+', '+fmt(p.date)+') '+R.ten.toLowerCase()+' chưa xổ')+'</b><span>Giờ xổ '+R.gio+': '+R.lich(wd(p.date)).join(', ')+'. Xổ xong, trang đối chiếu rồi hiện nút In vé dò ngay tại đây.</span></div>';return}
   const pct=Math.round(p.got/p.total*100),ok=p.full&&p.confirmed;
   let top='';
   if(ok)top=`<div class="ttok"><div><b>ĐÃ XỔ XONG – ĐÃ ĐỐI CHIẾU 2 LẦN</b><span>Kết quả ${R.ten.toLowerCase()} ${fmt(p.date)} đã khớp ở 2 lần lấy liên tiếp.</span></div>${reg==='mn'?'<button class="sec" type="button" id="tt-print">IN VÉ DÒ NGAY</button>':''}</div>`;
-  else if(p.full)top=`<div class="ttwait"><b>Đã đủ ${p.total} số – đang đối chiếu lần 2…</b><span>Chờ khoảng 15 giây để chắc chắn kết quả không thay đổi, rồi nút In sẽ hiện.</span></div>`;
-  else top=`<div class="ttwait"><b>Đang xổ: ${p.got}/${p.total} số (${pct}%)</b><span>Bảng tự cập nhật khoảng 15 giây một lần${p.luc?', lần gần nhất lúc '+p.luc:''}.</span><div class="bar" style="margin:8px 0 0"><i style="width:${pct}%"></i></div></div>`;
-  $('tt-main').innerHTML=top+`<div class="kqbox"><div class="tt">${p.full?'KẾT QUẢ':'TRỰC TIẾP'} XỔ SỐ ${R.ten.toUpperCase()} - ${fmt(p.date)}</div>${kqTable(p.data,p.date,new Set(),R.P)}</div>`;
+  else if(p.full)top=`<div class="ttwait"><b>Đã đủ ${p.total} số – đang đối chiếu lần 2 (khoảng 5 giây)…</b><span>Nút In sẽ hiện ngay sau khi đối chiếu khớp.</span></div>`;
+  else top=`<div class="ttwait"><b>Đang xổ: đã có đủ ${p.got}/${p.total} số của các đài xổ xong</b><span>Xem từng giải đang quay ở bảng trực tiếp bên dưới. Trang kiểm tra lại mỗi 5 giây${p.luc?', lần gần nhất lúc '+p.luc:''}.</span><div class="bar" style="margin:8px 0 0"><i style="width:${pct}%"></i></div></div>`;
+  $('tt-main').innerHTML=top+(p.full?`<div class="kqbox"><div class="tt">KẾT QUẢ XỔ SỐ ${R.ten.toUpperCase()} - ${fmt(p.date)}</div>${kqTable(p.data,p.date,new Set(),R.P)}</div>`:'');
   const b=$('tt-print');if(b)b.addEventListener('click',()=>{cur=p.date;tab=0;all();openPrint()});
 }
 const same=(a,b)=>JSON.stringify(a.res)===JSON.stringify(b.res)&&JSON.stringify(a.dai)===JSON.stringify(b.dai);
+const busyL={};
 async function pullLive(reg){
+  if(busyL[reg])return;busyL[reg]=1;
   mnAt[reg]=Date.now();
   try{
     const p=await fetchDay(reg,today()),prev=live[reg];
     p.confirmed=!!(p.full&&prev&&prev.full&&prev.date===p.date&&same(prev.data,p.data));
     if(prev&&prev.confirmed&&prev.date===p.date&&!p.full){p.confirmed=true;p.full=true;p.data=prev.data;p.got=prev.got}
     live[reg]=p;
-    if(p.full&&!p.confirmed)setTimeout(()=>pullLive(reg),12000);
+    if(p.full&&!p.confirmed)setTimeout(()=>pullLive(reg),5000);
     if(p.confirmed&&!(prev&&prev.confirmed)){useDay(p);if(reg==='mn')document.title='✔ Đã xổ xong – In vé dò | Vé số Minh Ngọc 7'}
     if((ttReg||curLive())===reg)renderTT();
   }catch(e){}
+  busyL[reg]=0;
 }
 async function fillMissing(reg,dt){
   const key=reg+dt;if(tried[key]||!drawnBy(reg,dt))return;if(dt===today()&&nowMin()<REG[reg].win[1])return;tried[key]=1;
@@ -728,9 +737,9 @@ async function fillMissing(reg,dt){
   if(reg===kqReg&&kqd===dt)renderKQ();
 }
 function mnLoop(){const m=nowMin();let on=null;
-  for(const reg in REG){const w=REG[reg].win;if(m>=w[0]&&m<w[1]){on=reg;if(Date.now()-(mnAt[reg]||0)>15000&&!(live[reg]&&live[reg].confirmed&&live[reg].date===today()))pullLive(reg)}}
+  for(const reg in REG){const w=REG[reg].win;if(m>=w[0]&&m<w[1]){on=reg;if(Date.now()-(mnAt[reg]||0)>5000&&!(live[reg]&&live[reg].confirmed&&live[reg].date===today()))pullLive(reg)}}
   $('live').hidden=!on;if(on)$('live-t').textContent='Đang xổ trực tiếp '+REG[on].ten.toLowerCase();}
-setInterval(mnLoop,5000);
+setInterval(mnLoop,2500);
 $('tt-reg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ttReg=b.dataset.reg;renderTT();if(!live[ttReg]||Date.now()-(mnAt[ttReg]||0)>60000)pullLive(ttReg)});
 ['kq-prev','kq-next','kq-date'].forEach(id=>$(id).addEventListener(id==='kq-date'?'change':'click',()=>{navTouched=true}));
 
