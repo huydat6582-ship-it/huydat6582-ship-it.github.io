@@ -236,7 +236,7 @@ main{max-width:1240px;margin:auto;padding:16px;display:grid;grid-template-column
 <div class="paperwrap"><div id="sheet" class="sheet">
 <div class="sh-h">
 <svg viewBox="0 0 800 800" aria-hidden="true"><rect width="800" height="800" fill="#D7191F"/><circle cx="400" cy="400" r="366" fill="none" stroke="#FFD93B" stroke-width="24"/><rect x="70" y="338" width="660" height="134" rx="10" fill="#FFF3C4"/><text x="400" y="290" font-family="Oswald" font-size="84" font-weight="700" fill="#FFD93B" text-anchor="middle">VÉ SỐ</text><text x="400" y="440" font-family="Oswald" font-size="96" font-weight="700" fill="#D7191F" text-anchor="middle">MINH NGỌC 7</text><text x="400" y="568" font-family="Oswald" font-size="62" font-weight="600" fill="#FFD93B" text-anchor="middle">CẦN GIỜ</text></svg>
-<div style="flex:1;min-width:0"><h3>VÉ SỐ MINH NGỌC 7 CẦN GIỜ</h3><p class="sh-ad">CHUYÊN BÁN VÉ SỐ LẺ • ĐỔI SỐ TRÚNG UY TÍN, NHANH CHÓNG</p><p id="s-info" class="sh-info"></p></div>
+<div style="flex:1;min-width:0"><h3>VÉ SỐ MINH NGỌC 7 CẦN GIỜ</h3><p class="sh-ad">CHUYÊN CUNG CẤP VÉ SỐ LẺ • ĐỔI THƯỞNG NHANH CHÓNG, UY TÍN</p><p id="s-info" class="sh-info"></p></div>
 </div>
 <div class="kq"><div class="kq-t" id="s-date">KẾT QUẢ XỔ SỐ MIỀN NAM</div>
 <table id="s-tab"><thead id="s-head"></thead><tbody id="s-body"></tbody></table></div>
@@ -780,7 +780,7 @@ function renderTK(name,R,rows){
   $('tk-hist').innerHTML=`<div class="card" style="padding:12px"><h3>Sổ kết quả ${esc(name)}</h3><div class="scroll"><table class="hist"><thead><tr><th>Ngày</th><th>Giải ĐB</th><th>Giải nhất</th><th>Lô tô (2 số cuối)</th></tr></thead><tbody>${rows.map((x,i)=>`<tr><td>${THU[wd(x.date)]}<br>${fmt(x.date)}</td><td class="db">${(x.r.db||[]).join(' ')}</td><td>${(x.r[k1]||[]).join(' ')}</td><td class="lt">${tails[i].slice().sort().join(' ')}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 
-const VER='20261218095423';
+const VER='20261218095647';
 setInterval(async()=>{try{const m=nowMin();if(m>=16*60+5&&m<19*60+30)return;if(document.querySelector('#pdlg[open]')||document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
   const v=(await fetch('version.txt?'+Date.now()).then(r=>r.text())).trim();if(v&&v!==VER)location.reload()}catch(e){}},300000);
 if(!location.hash){const m=nowMin();if(m>=REG.mn.win[0]&&m<REG.mn.win[1])history.replaceState(null,'','#truc-tiep')}
