@@ -109,6 +109,12 @@ nav.mn a[aria-current=page]{color:var(--yel);border-bottom-color:var(--yel)}
 <div class="kqbar"><h2 id="h-tt">Xổ số trực tiếp</h2><div class="tabs" id="tt-reg" role="group" aria-label="Chọn miền" style="margin:0;width:100%;order:3"><button type="button" data-reg="mn">Miền Nam 16h15</button><button type="button" data-reg="mt">Miền Trung 17h15</button><button type="button" data-reg="mb">Miền Bắc 18h15</button></div></div>
 <p class="note" style="margin:0 0 12px">Trang tự chọn miền đang xổ. Bảng tự cập nhật từng giải ngay khi xổ, không cần tải lại trang. Xổ xong, kết quả được chuyển sang mục <a href="#ket-qua" style="color:var(--red)">Kết quả xổ số</a> để dò vé và in tờ dò.</p>
 <div id="tt-main"><div class="empty">Đang lấy kết quả…</div></div>
+<div class="card" id="tt-paste" style="margin-top:12px;border:2px solid #FFD93B">
+<h3 style="margin:0 0 6px">Chưa hiện nút In? Lấy số ngay từ bảng trực tiếp</h3>
+<ol style="margin:0 0 8px;padding-left:20px;font-size:15px"><li>Bấm chuột vào <b>bảng trực tiếp bên dưới</b>, nhấn <b>Ctrl + A</b> rồi <b>Ctrl + C</b>.</li><li>Bấm vào ô trắng này, nhấn <b>Ctrl + V</b>.</li><li>Bấm <b>Điền số &amp; In</b>, xem lại số rồi in.</li></ol>
+<textarea id="tt-txt" rows="3" aria-label="Dán bảng trực tiếp vào đây" placeholder="Dán (Ctrl + V) bảng trực tiếp vào đây" style="width:100%;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"></textarea>
+<div class="acts" style="margin-top:8px"><button class="pri" type="button" id="tt-fill">Điền số &amp; In</button></div><div id="tt-fmsg" class="note" role="status"></div>
+</div>
 <div id="tt-live" hidden style="background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:12px"><div style="background:#B3121B;color:#fff;font:600 15px/1.3 'Be Vietnam Pro',sans-serif;padding:8px 12px">Bảng xổ trực tiếp – hiện từng giải ngay khi quay (Xổ số Minh Ngọc)</div><iframe id="tt-frame" title="Bảng xổ số trực tiếp" style="width:100%;height:1150px;border:0;display:block"></iframe></div>
 <div id="tt-raw" hidden style="background:#fff;color:#222;border:1px solid var(--line);border-radius:12px;padding:8px;margin-top:12px;overflow:auto"><div id="box_kqxs_minhngoc"></div></div>
 <p class="note">Nguồn dữ liệu: Xổ số Minh Ngọc (dịch vụ chia sẻ kết quả miễn phí). Hãy đối chiếu kết quả chính thức trước khi đổi thưởng.</p>
@@ -742,6 +748,19 @@ function mnLoop(){const m=nowMin();let on=null;
 setInterval(mnLoop,2500);
 $('tt-reg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ttReg=b.dataset.reg;renderTT();if(!live[ttReg]||Date.now()-(mnAt[ttReg]||0)>60000)pullLive(ttReg)});
 ['kq-prev','kq-next','kq-date'].forEach(id=>$(id).addEventListener(id==='kq-date'?'change':'click',()=>{navTouched=true}));
+
+
+/* Lấy số bằng cách dán từ bảng trực tiếp */
+$('tt-fill').addEventListener('click',()=>{
+  const reg=ttReg||curLive(),dt=today(),txt=$('tt-txt').value,msg=$('tt-fmsg');
+  if(reg!=='mn'){msg.textContent='Tờ dò chỉ dành cho miền Nam. Hãy chọn Miền Nam ở trên.';return}
+  const names=LICH[wd(dt)],D=names.length;let res=txt.trim()?parse(txt,D):null;
+  if(!res){msg.textContent='Chưa đọc được đủ số. Đợi xổ xong hết giải đặc biệt của các đài, rồi chép lại cả bảng (Ctrl + A, Ctrl + C) và dán lại.';return}
+  const data={dai:names.slice(),kh:[],res,luc:'dán từ bảng trực tiếp',nguon:['Bảng trực tiếp Xổ số Minh Ngọc']};
+  rem[dt]=data;live.mn={reg:'mn',date:dt,data,got:18*D,total:18*D,full:true,confirmed:true};
+  ttReg='mn';renderTT();msg.textContent='Đã điền số. Hãy xem lại bảng phía trên cho khớp với bảng trực tiếp, rồi chọn kiểu in.';$('tt-txt').value='';
+  cur=dt;tab=0;all();renderKQ();openPrint();
+});
 
 /* Sổ kết quả & thống kê */
 $('tk-tinh').innerHTML=['mn','mt','mb'].map(reg=>`<optgroup label="${REG[reg].ten}">`+Object.keys(SLUG).filter(n=>regOf(n)===reg).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')+'</optgroup>').join('');
