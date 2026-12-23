@@ -6,7 +6,7 @@
 <title>Vé số Minh Ngọc 7 Cần Giờ</title>
 <meta name="description" content="Vé số Minh Ngọc 7 Cần Giờ: kết quả xổ số miền Nam hôm nay, dò vé số, lịch xổ, cơ cấu giải thưởng và in tờ dò. Cung cấp vé số lẻ các đài, đổi số uy tín, nhanh chóng.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Roboto+Condensed:wght@700&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fbf6ec,#1a0c0c);--card:light-dark(#fff,#2a1414);--ink:light-dark(#2a1212,#f6ece4);--mute:light-dark(#7a5c5c,#c9b0a8);--line:light-dark(#ecdcc8,#4a2626);--red:#D7191F;--yel:#FFD93B;--cream:#FFF3C4}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -164,7 +164,7 @@ main{max-width:1240px;margin:auto;padding:16px;display:grid;grid-template-column
 <div class="row">
 <label>Ngày xổ<input type="date" id="date"></label>
 <label>Khổ giấy<select id="paper"><option value="a4">A4 – 1 tờ dò</option><option value="a4l2">A4 ngang – 2 tờ dò</option><option value="a44">A4 – 4 tờ dò (cắt ra phát khách)</option><option value="a46">A4 – 6 tờ dò (cắt ra phát khách)</option><option value="a5">A5 – 1 tờ dò</option></select></label>
-<label>Kiểu tờ dò<select id="style"><option value="">Mặc định (có màu)</option><option value="plain">Không nền (tiết kiệm mực)</option><option value="classic">Cổ điển (đen trắng, chữ có chân)</option></select></label>
+<label>Kiểu tờ dò<select id="style"><option value="">Mặc định (đen trắng như mẫu)</option><option value="plain">Không nền (tiết kiệm mực)</option><option value="classic">Màu đỏ</option></select></label>
 </div>
 <div class="row">
 <label>Số điện thoại tiệm<input id="phone" inputmode="tel" placeholder="Ví dụ 0909 xxx xxx"></label>
@@ -193,21 +193,15 @@ main{max-width:1240px;margin:auto;padding:16px;display:grid;grid-template-column
 .prev h2{font:600 20px/1.2 Oswald,sans-serif;margin:0 0 10px}
 .paperwrap{overflow-x:auto;background:light-dark(#e9ddc9,#3a1e1e);border-radius:14px;padding:14px}
 .sheet{width:532px;margin:auto;background:#fff;color:#1a1a1a;padding:8px 8px 8px;font-family:'Be Vietnam Pro',sans-serif;border:3px solid #B3121B;border-radius:8px}
-.sheet.st-plain,.sheet.st-classic{border-color:#000}
 .sh-qc{margin-top:6px;background:#FFD93B;color:#5a1a00;border-radius:4px;text-align:center;font:700 13px/1.3 'Be Vietnam Pro',sans-serif;padding:3px 6px}
 .sh-qc:empty{display:none}
-.sheet.st-plain .sh-qc,.sheet.st-classic .sh-qc{background:#fff;color:#000;border:1px solid #000}
 .sheet th.g small{display:block;font:700 14px/1.1 Arial,sans-serif;color:#B3121B;margin-top:1px}
 .kqt th.g small{display:block;font:700 12px/1.15 Arial,sans-serif;color:#B3121B;margin-top:1px}
-.sheet.st-plain th.g small,.sheet.st-classic th.g small{color:#000}
 .sh-info{margin:3px 0 0;font:700 15px/1.2 'Be Vietnam Pro',sans-serif;color:#B3121B}
 .sh-h .sh-ad{display:inline-block;margin:4px 0 0;background:#B3121B;color:#fff;font:700 15px/1.3 'Be Vietnam Pro',sans-serif;padding:3px 8px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:clip}
-.sheet.st-plain .sh-ad,.sheet.st-classic .sh-ad{background:#fff;color:#000;border:2px solid #000}
 .sh-info{display:block;text-align:center;margin:5px 0 0!important}
 .sh-info .ph{font:700 23px/1.1 Oswald,'Be Vietnam Pro',sans-serif;letter-spacing:.3px}
 .sh-info .ad{color:#222;font-size:16px;font-weight:700}
-.sheet.st-plain .sh-info .ad,.sheet.st-classic .sh-info .ad{color:#000}
-.sheet.st-plain .sh-info,.sheet.st-classic .sh-info{color:#000}
 .sh-h{display:flex;align-items:center;gap:8px;padding-bottom:4px}
 .sh-l{flex:1;min-width:0;text-align:center}
 .sh-h svg{width:64px;height:64px;flex:none;border-radius:50%}
@@ -219,7 +213,6 @@ main{max-width:1240px;margin:auto;padding:16px;display:grid;grid-template-column
 .kq-d{flex:none;background:#B3121B;color:#fff;border-radius:6px;padding:4px 10px;text-align:center;line-height:1}
 .kq-d b{display:block;font:700 32px/1 Arial,sans-serif}
 .kq-d small{display:block;font:700 14px/1.15 Arial,sans-serif}
-.sheet.st-plain .kq-d,.sheet.st-classic .kq-d{background:#fff;color:#000;border:2px solid #000}
 .sheet table{width:100%;border-collapse:collapse;table-layout:fixed;font-family:Arial,'Be Vietnam Pro',sans-serif}
 .sheet th,.sheet td{border:1px solid #9a9a9a;text-align:center;padding:1px 1px 2px;vertical-align:middle}
 .sheet thead th{background:#fff;color:#1550c8;font:700 18px/1.15 'Times New Roman',Georgia,serif;padding:3px 2px}
@@ -233,7 +226,6 @@ main{max-width:1240px;margin:auto;padding:16px;display:grid;grid-template-column
 .sheet th.g .vt{writing-mode:vertical-rl;transform:rotate(180deg);margin:6px auto 0;display:flex;flex-direction:column;gap:3px;align-items:center;white-space:nowrap}
 .sheet th.g .vt span{font:700 14px/1 'Be Vietnam Pro',sans-serif;color:#222}
 .sheet th.g .vt b{font:700 24px/1 Oswald,Arial,sans-serif;color:#B3121B;letter-spacing:.5px}
-.sheet.st-plain th.g .vt b,.sheet.st-classic th.g .vt b{color:#000}
 .sheet tbody tr:nth-child(even) td,.sheet tbody tr:nth-child(even) th{background:#f2f2f2}
 .sheet table.c4 th.g{width:42px;font-size:20px}
 .sheet table.c4 td div{font-size:30px}
@@ -244,10 +236,47 @@ main{max-width:1240px;margin:auto;padding:16px;display:grid;grid-template-column
 <section class="prev" aria-labelledby="h-xem">
 <h2 id="h-xem">2. Xem trước tờ dò</h2>
 <div class="paperwrap"><div id="sheet" class="sheet">
-<div class="sh-h"><div class="sh-l"><h3>VÉ SỐ MINH NGỌC 7 CẦN GIỜ</h3><p class="sh-ad">CHUYÊN CUNG CẤP VÉ SỐ LẺ • ĐỔI THƯỞNG NHANH CHÓNG, UY TÍN</p></div><div class="kq-d" id="s-dbox"></div></div>
-<div class="kq"><div class="kq-t" id="s-date">KẾT QUẢ XỔ SỐ MIỀN NAM</div>
-<table id="s-tab"><thead id="s-head"></thead><tbody id="s-body"></tbody></table></div>
-<p id="s-info" class="sh-info"></p>
+<div class="hd"><div class="hd-l"><div class="hd-t">VÉ SỐ MINH NGỌC 7 CẦN GIỜ</div><div class="hd-s">Kết quả xổ số miền Nam • Chuyên cung cấp vé số lẻ, đổi thưởng nhanh chóng, uy tín</div></div><div class="hd-d" id="s-dbox"></div></div>
+<span id="s-date" hidden></span>
+<table id="s-tab"><thead id="s-head"></thead><tbody id="s-body"></tbody></table>
+<div class="ft" id="s-info"></div>
+<style>
+.sheet{width:532px;margin:auto;background:#fff;color:#000;padding:0;border:2px solid #000;border-radius:0;font-family:'Times New Roman',Georgia,serif}
+.sheet .hd{background:#000;color:#fff;display:flex;align-items:center;gap:8px;padding:4px 5px 4px 8px}
+.sheet .hd-l{flex:1;min-width:0;text-align:center}
+.sheet .hd-t{font:700 29px/1.05 'Times New Roman',Georgia,serif;white-space:nowrap;letter-spacing:.3px}
+.sheet .hd-s{font:italic 700 12.5px/1.25 'Times New Roman',Georgia,serif;color:#e6e6e6;white-space:nowrap;overflow:hidden}
+.sheet .hd-d{flex:none;background:#fff;color:#000;text-align:center;padding:2px 8px;line-height:1}
+.sheet .hd-d b{display:block;font:700 30px/1 'Times New Roman',Georgia,serif}
+.sheet .hd-d small{display:block;font:700 12px/1.15 Arial,sans-serif;letter-spacing:5px;margin-right:-5px}
+.sheet table{width:100%;border-collapse:collapse;table-layout:fixed}
+.sheet th,.sheet td{border:1px solid #000;padding:0 1px 1px;text-align:center;vertical-align:middle;background:#fff!important}
+.sheet thead th{font:700 18px/1.15 'Times New Roman',Georgia,serif;color:#000;padding:2px 1px}
+.sheet thead tr.kh th{font:400 15px/1.15 Arial,sans-serif;color:#000;padding:1px}
+.sheet thead th.g{font:700 15px/1.1 'Times New Roman',Georgia,serif}
+.sheet thead tr.kh th.g{font:700 14px/1.1 Arial,sans-serif}
+.sheet th.g{width:56px;font:400 14px/1.05 Arial,sans-serif;color:#000}
+.sheet td div{font:700 42px/.96 'Roboto Condensed','Arial Narrow',Arial,sans-serif;color:#000;letter-spacing:.5px}
+.sheet tr.g8 td div{font:700 66px/.95 'Times New Roman',Georgia,serif;color:#000}
+.sheet tr.db td div{font:700 46px/1 'Times New Roman',Georgia,serif;color:#000}
+.sheet tr.db th.g{font:700 26px/1 'Times New Roman',Georgia,serif;color:#000}
+.sheet tr.db td,.sheet tr.db th{border-top:2px solid #000}
+.sheet table.c4 th.g{width:48px;font-size:12px}
+.sheet table.c4 td div{font-size:34px}
+.sheet table.c4 tr.g8 td div{font-size:54px}
+.sheet table.c4 tr.db td div{font-size:36px}
+.sheet th.g .vt{writing-mode:vertical-rl;transform:rotate(180deg);margin:6px auto 0;display:flex;flex-direction:column;gap:2px;align-items:center;white-space:nowrap}
+.sheet th.g .vt span{font:italic 700 14px/1 'Times New Roman',Georgia,serif;color:#000}
+.sheet th.g .vt b{font:700 22px/1 'Times New Roman',Georgia,serif;color:#000;letter-spacing:.5px}
+.sheet .ft{background:#000;color:#fff;text-align:center;font:italic 700 13px/1.3 'Times New Roman',Georgia,serif;padding:3px 6px}
+.sheet .ft b{font-style:normal;font-size:15px}
+.sheet.st-plain .hd,.sheet.st-plain .ft{background:#fff;color:#000}
+.sheet.st-plain .hd{border-bottom:2px solid #000}.sheet.st-plain .ft{border-top:2px solid #000}
+.sheet.st-plain .hd-s{color:#222}.sheet.st-plain .hd-d{border:2px solid #000}
+.sheet.st-classic .hd,.sheet.st-classic .ft{background:#B3121B}
+.sheet.st-classic tr.g8 td div,.sheet.st-classic tr.db td div,.sheet.st-classic tr.db th.g,.sheet.st-classic th.g .vt b{color:#B3121B}
+.sheet.st-classic .hd-d{color:#B3121B}
+</style>
 
 </div></div>
 </section>
@@ -317,20 +346,6 @@ main{max-width:1240px;margin:auto;padding:16px;display:grid;grid-template-column
 
 <style>
 #print-area{display:none}
-.sheet.st-plain .kq-t{background:#fff;color:#000;border-bottom:2px solid #000}
-.sheet.st-plain thead th,.sheet.st-plain thead tr.kh th{color:#000;background:#fff}
-.sheet.st-plain tbody tr:nth-child(even) td,.sheet.st-plain tbody tr:nth-child(even) th{background:#fff}
-.sheet.st-plain td div,.sheet.st-plain tr.g8 td div,.sheet.st-plain tr.db td div{color:#000}
-.sheet.st-plain .sh-h{border-bottom-color:#000}.sheet.st-plain .sh-h h3,.sheet.st-plain .sh-f{color:#000}
-.sheet.st-classic{font-family:'Times New Roman',Georgia,serif}
-.sheet.st-classic .kq{border:3px double #000;border-radius:0}
-.sheet.st-classic .kq-t{background:#fff;color:#000;font-size:21px;border-bottom:3px double #000}
-.sheet.st-classic th,.sheet.st-classic td{border-color:#000}
-.sheet.st-classic thead th,.sheet.st-classic thead tr.kh th{color:#000;background:#fff}
-.sheet.st-classic tbody tr:nth-child(even) td,.sheet.st-classic tbody tr:nth-child(even) th{background:#fff}
-.sheet.st-classic td div{font-family:'Times New Roman',Georgia,serif;color:#000}
-.sheet.st-classic tr.g8 td div,.sheet.st-classic tr.db td div{color:#000}
-.sheet.st-classic .sh-h{border-bottom:3px double #000}.sheet.st-classic .sh-h h3,.sheet.st-classic .sh-f{color:#000;font-family:'Times New Roman',serif}
 @media print{
   body>*:not(#print-area){display:none!important}
   body{background:#fff}
@@ -357,7 +372,7 @@ main{max-width:1240px;margin:auto;padding:16px;display:grid;grid-template-column
 <dialog id="pdlg" aria-labelledby="pdlg-t">
 <h2 id="pdlg-t">Tùy chọn in vé dò</h2>
 <div class="bd">
-<div id="p-tabs" role="group" aria-label="Kiểu bản in"><button type="button" data-sty="">Bản in mặc định</button><button type="button" data-sty="plain">Bản in không nền</button><button type="button" data-sty="classic">Bản in cổ điển</button></div>
+<div id="p-tabs" role="group" aria-label="Kiểu bản in"><button type="button" data-sty="">Bản in mặc định</button><button type="button" data-sty="plain">Bản in không nền</button><button type="button" data-sty="classic">Bản in màu đỏ</button></div>
 <div id="p-lays" role="radiogroup" aria-label="Số bảng trên một tờ giấy"></div>
 <p class="note" style="margin:0 0 12px">Chọn kiểu bản in và số bảng rồi bấm In. Khi in, đặt khổ giấy A4 và bật "In hình nền" (Background graphics) để giữ màu.</p>
 <div class="ft"><label><input type="checkbox" id="p-save" checked style="width:20px;height:20px;accent-color:#B3121B"> Lưu lại tùy chọn in</label><button type="button" class="ghost" id="p-cancel">Hủy</button><button type="button" class="pri" id="p-go">In</button></div>
@@ -375,7 +390,7 @@ main{max-width:1240px;margin:auto;padding:16px;display:grid;grid-template-column
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 {
-const SHORT={g8:'G8',g7:'G7',g6:'G6',g5:'G5',g4:'G4',g3:'G3',g2:'G2',g1:'G1',db:'ĐB'};
+const SHORT={g8:'Giải 8',g7:'Giải 7',g6:'Giải 6',g5:'Giải 5',g4:'Giải 4',g3:'Giải 3',g2:'Giải 2',g1:'Giải 1',db:'ĐB'};
 const AMT={g8:'100.000đ',g7:'200.000đ',g6:'400.000đ',g5:'1 triệu',g4:'3 triệu',g3:'10 triệu',g2:'15 triệu',g1:'30 triệu',db:'2 tỷ'};
 const TEN={g8:'Giải tám',g7:'Giải bảy',g6:'Giải sáu',g5:'Giải năm',g4:'Giải tư',g3:'Giải ba',g2:'Giải nhì',g1:'Giải nhất',db:'Giải Đặc Biệt'};
 const P=[['G8','g8',1,2],['G7','g7',1,3],['G6','g6',3,4],['G5','g5',1,4],['G4','g4',7,5],['G3','g3',2,5],['G2','g2',1,5],['G1','g1',1,5],['ĐB','db',1,6]];
@@ -413,11 +428,11 @@ function renderSheet(){
   const [y,m,dd]=cur.split('-');
   $('s-date').textContent='KẾT QUẢ XỔ SỐ MIỀN NAM';$('s-dbox').innerHTML='<b>'+dd+'/'+m+'</b><small>'+y+'</small>';
   const ph0=st.phone||(typeof info!=='undefined'&&info.phone)||'',ad0=st.addr||(typeof info!=='undefined'&&info.addr)||'';const infoTxt=[ph0&&('ĐT/Zalo: '+ph0),ad0&&('Đ/c: '+ad0)].filter(Boolean).join(' • ');
-  $('s-info').innerHTML=ad0?'<span class="ad">Đ/c: '+esc(ad0)+'</span>':'';
+  $('s-info').innerHTML=[ph0?'Đổi thưởng tại quầy: <b>'+esc(ph0)+'</b>':'',ad0?'Đ/c: '+esc(ad0):''].filter(Boolean).join(' • ');
   const vt=ph0?'<div class="vt"><span>Đổi số trúng tại quầy</span><b>'+esc(ph0)+'</b></div>':'';
   const kh=khs();
   $('s-tab').className=ds.length>3?'c4':'';
-  $('s-head').innerHTML='<tr><th class="g" style="color:#1550c8;font:700 14px \'Times New Roman\',serif">'+['CN','T.Hai','T.Ba','T.Tư','T.Năm','T.Sáu','T.Bảy'][wd(cur)]+'</th>'+ds.map(n=>`<th>${esc(n)}</th>`).join('')+'</tr><tr class="kh"><th class="g" style="font-size:12px">'+dd+'/'+m+'</th>'+ds.map((_,i)=>`<th>${esc(kh[i]||'')||'&nbsp;'}</th>`).join('')+'</tr>';
+  $('s-head').innerHTML='<tr><th class="g">'+['CN','T.Hai','T.Ba','T.Tư','T.Năm','T.Sáu','T.Bảy'][wd(cur)]+'</th>'+ds.map(n=>`<th>${esc(n)}</th>`).join('')+'</tr><tr class="kh"><th class="g">'+dd+'/'+m+'</th>'+ds.map((_,i)=>`<th>${esc(kh[i]||'')||'&nbsp;'}</th>`).join('')+'</tr>';
   $('s-body').innerHTML=P.map(([lb,k,n,dg])=>`<tr class="${k}"><th class="g">${SHORT[k]}${k==='g4'?vt:''}</th>${ds.map((_,i)=>'<td>'+Array.from({length:n},(_,j)=>`<div>${esc(val(i,k,j).v)||'&nbsp;'}</div>`).join('')+'</td>').join('')}</tr>`).join('');
 }
 function all(){$('date').value=cur;$('phone').value=st.phone;$('addr').value=st.addr;$('paper').value=(st.paper==='a4x2'?'a4l2':st.paper)||'a4';$('style').value=st.style||'';applyStyle();renderDais();renderForm();renderSheet()}
@@ -790,7 +805,7 @@ function renderTK(name,R,rows){
   $('tk-hist').innerHTML=`<div class="card" style="padding:12px"><h3>Sổ kết quả ${esc(name)}</h3><div class="scroll"><table class="hist"><thead><tr><th>Ngày</th><th>Giải ĐB</th><th>Giải nhất</th><th>Lô tô (2 số cuối)</th></tr></thead><tbody>${rows.map((x,i)=>`<tr><td>${THU[wd(x.date)]}<br>${fmt(x.date)}</td><td class="db">${(x.r.db||[]).join(' ')}</td><td>${(x.r[k1]||[]).join(' ')}</td><td class="lt">${tails[i].slice().sort().join(' ')}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 
-const VER='20261223092733';
+const VER='20261223093002';
 setInterval(async()=>{try{const m=nowMin();if(m>=16*60+5&&m<19*60+30)return;if(document.querySelector('#pdlg[open]')||document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
   const v=(await fetch('version.txt?'+Date.now()).then(r=>r.text())).trim();if(v&&v!==VER)location.reload()}catch(e){}},300000);
 if(!location.hash){const m=nowMin();if(m>=REG.mn.win[0]&&m<REG.mn.win[1])history.replaceState(null,'','#truc-tiep')}
