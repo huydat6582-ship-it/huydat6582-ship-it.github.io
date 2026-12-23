@@ -731,24 +731,51 @@ function showFrame(reg,on){
 function renderTT(){
   const reg=ttReg||curLive(),R=REG[reg],p=live[reg],m=nowMin(),inWin=m>=R.win[0]-5&&m<R.win[1];
   document.querySelectorAll('#tt-reg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.reg===reg));
-  showFrame(reg,!(p&&p.confirmed)&&(inWin||(p&&p.got&&!p.full)));
+  showFrame(reg,!(p&&p.got)&&inWin);
   if(!p){$('tt-main').innerHTML='<div class="empty">Đang lấy kết quả '+R.ten.toLowerCase()+'…</div>';return}
   if(!p.got){$('tt-main').innerHTML='<div class="ttwait"><b>'+(inWin?'Đang xổ '+R.ten.toLowerCase()+' – xem từng giải ở bảng trực tiếp bên dưới':'Hôm nay ('+THU[wd(p.date)]+', '+fmt(p.date)+') '+R.ten.toLowerCase()+' chưa xổ')+'</b><span>Giờ xổ '+R.gio+': '+R.lich(wd(p.date)).join(', ')+'. Xổ xong, trang đối chiếu rồi hiện nút In vé dò ngay tại đây.</span></div>';return}
   const pct=Math.round(p.got/p.total*100),ok=p.full&&p.confirmed;
   let top='';
   if(ok)top=`<div class="ttok"><div><b>ĐÃ XỔ XONG – ĐÃ ĐỐI CHIẾU 2 LẦN</b><span>Kết quả ${R.ten.toLowerCase()} ${fmt(p.date)} đã khớp ở 2 lần lấy liên tiếp.</span></div>${reg==='mn'?'<button class="sec" type="button" id="tt-print">IN VÉ DÒ NGAY</button>':''}</div>`;
   else if(p.full)top=`<div class="ttwait"><b>Đã đủ ${p.total} số – đang đối chiếu lần 2 (khoảng 5 giây)…</b><span>Nút In sẽ hiện ngay sau khi đối chiếu khớp.</span></div>`;
-  else top=`<div class="ttwait"><b>Đang xổ: đã có đủ ${p.got}/${p.total} số của các đài xổ xong</b><span>Xem từng giải đang quay ở bảng trực tiếp bên dưới. Trang kiểm tra lại mỗi 5 giây${p.luc?', lần gần nhất lúc '+p.luc:''}.</span><div class="bar" style="margin:8px 0 0"><i style="width:${pct}%"></i></div></div>`;
-  $('tt-main').innerHTML=top+(p.full?`<div class="kqbox"><div class="tt">KẾT QUẢ XỔ SỐ ${R.ten.toUpperCase()} - ${fmt(p.date)}</div>${kqTable(p.data,p.date,new Set(),R.P)}</div>`:'');
+  else top=`<div class="ttwait"><b>ĐANG XỔ: đã có ${p.got}/${p.total} số</b><span>Bảng tự cập nhật từng giải khoảng 5 giây một lần${p.luc?', lần gần nhất lúc '+p.luc:''}. Xổ xong, trang đối chiếu 5 giây rồi hiện nút In.</span><div class="bar" style="margin:8px 0 0"><i style="width:${pct}%"></i></div></div>`;
+  $('tt-main').innerHTML=top+(p.got?`<div class="kqbox"><div class="tt">${p.full?'KẾT QUẢ':'TRỰC TIẾP'} XỔ SỐ ${R.ten.toUpperCase()} - ${fmt(p.date)}</div>${kqTable(p.data,p.date,new Set(),R.P)}</div>`:'');
   const b=$('tt-print');if(b)b.addEventListener('click',()=>{cur=p.date;tab=0;all();openPrint()});
 }
 const same=(a,b)=>JSON.stringify(a.res)===JSON.stringify(b.res)&&JSON.stringify(a.dai)===JSON.stringify(b.dai);
+
+/* Nguồn trực tiếp nhanh: tệp dữ liệu tường thuật của Minh Ngọc (cập nhật từng giải) */
+const LIVEJS={mn:['js_m1','mn'],mt:['js_m3','mt'],mb:['js_m2','mb']};
+const LIVEHOST=['https://server-live20.minhngoc.net.vn','https://server-live30.minhngoc.net.vn'];
+const PK={db:'0',g1:'1',g2:'2',g3:'3',g4:'4',g5:'5',g6:'6',g7:'7',g8:'8'};
+let liveHost=0;
+function isoOf(sec){const d=new Date(sec*1000);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function buildFast(reg,o){
+  const R=REG[reg],t=today(),per=R.P.reduce((a,x)=>a+x[2],0);
+  const date=o&&o.ntime?isoOf(o.ntime):t;
+  const ids=o&&o.tinh?String(o.tinh).split(',').filter(Boolean):[];
+  const names=(R.lich(wd(t))||[]).slice();
+  const n=Math.max(names.length,ids.length)||names.length;
+  const out={dai:[],kh:[],res:{},nguon:['Xổ số Minh Ngọc (trực tiếp)']};let got=0;
+  for(let i=0;i<n;i++){out.dai.push(names[i]||('Đài '+(i+1)));out.kh.push('');out.res[i]={};
+    const k=o&&o.kq&&date===t?o.kq[ids[i]]:null;if(!k)continue;
+    out.kh[i]=k.lv?String(k.lv):'';
+    R.P.forEach(([lb,key,cnt,dg])=>{const v=k[PK[key]];const a=(Array.isArray(v)?v:[v]).map(x=>String(x==null?'':x).replace(/\D/g,'')).filter(x=>x.length===dg).slice(0,cnt);out.res[i][key]=a;got+=a.length});}
+  const nw=new Date();out.luc=String(nw.getHours()).padStart(2,'0')+':'+String(nw.getMinutes()).padStart(2,'0')+':'+String(nw.getSeconds()).padStart(2,'0');
+  return{reg,date:t,data:out,got,total:per*n,full:got===per*n&&n>0};
+}
+function fetchFast(reg){return new Promise(res=>{
+  window.kqxs={};const s=document.createElement('script');let done=false;
+  const fin=ok=>{if(done)return;done=true;clearTimeout(tm);s.remove();if(!ok){liveHost=(liveHost+1)%LIVEHOST.length;return res(null)}try{res(buildFast(reg,window.kqxs&&window.kqxs[LIVEJS[reg][1]]))}catch(e){res(null)}};
+  const tm=setTimeout(()=>fin(false),6000);s.onload=()=>fin(true);s.onerror=()=>fin(false);
+  s.src=LIVEHOST[liveHost]+'/xstt/'+LIVEJS[reg][0]+'.js?t='+Date.now();document.head.appendChild(s)})}
+
 const busyL={};
 async function pullLive(reg){
   if(busyL[reg])return;busyL[reg]=1;
   mnAt[reg]=Date.now();
   try{
-    const p=await fetchDay(reg,today()),prev=live[reg];
+    let p=await fetchFast(reg);if(!p)p=await fetchDay(reg,today());const prev=live[reg];
     p.confirmed=!!(p.full&&prev&&prev.full&&prev.date===p.date&&same(prev.data,p.data));
     if(prev&&prev.confirmed&&prev.date===p.date&&!p.full){p.confirmed=true;p.full=true;p.data=prev.data;p.got=prev.got}
     live[reg]=p;
@@ -805,7 +832,7 @@ function renderTK(name,R,rows){
   $('tk-hist').innerHTML=`<div class="card" style="padding:12px"><h3>Sổ kết quả ${esc(name)}</h3><div class="scroll"><table class="hist"><thead><tr><th>Ngày</th><th>Giải ĐB</th><th>Giải nhất</th><th>Lô tô (2 số cuối)</th></tr></thead><tbody>${rows.map((x,i)=>`<tr><td>${THU[wd(x.date)]}<br>${fmt(x.date)}</td><td class="db">${(x.r.db||[]).join(' ')}</td><td>${(x.r[k1]||[]).join(' ')}</td><td class="lt">${tails[i].slice().sort().join(' ')}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 
-const VER='20261223093217';
+const VER='20261223093701';
 setInterval(async()=>{try{const m=nowMin();if(m>=16*60+5&&m<19*60+30)return;if(document.querySelector('#pdlg[open]')||document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
   const v=(await fetch('version.txt?'+Date.now()).then(r=>r.text())).trim();if(v&&v!==VER)location.reload()}catch(e){}},300000);
 if(!location.hash){const m=nowMin();if(m>=REG.mn.win[0]&&m<REG.mn.win[1])history.replaceState(null,'','#truc-tiep')}
