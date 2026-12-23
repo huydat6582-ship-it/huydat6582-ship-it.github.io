@@ -219,13 +219,13 @@ main{max-width:1240px;margin:auto;padding:16px;display:grid;grid-template-column
 .sheet thead th{background:#fff;color:#1550c8;font:700 18px/1.15 'Times New Roman',Georgia,serif;padding:3px 2px}
 .sheet thead tr.kh th{color:#333;font:400 13px/1.15 'Times New Roman',Georgia,serif;background:#f4f4f4;padding:1px}
 .sheet thead tr.kh th:first-child{color:#111;font-weight:700}
-.sheet th.g{width:76px;font:700 18px/1.05 Arial,sans-serif;color:#222}
+.sheet th.g{width:46px;font:700 22px/1 Arial,sans-serif;color:#222}
 .sheet td div{font:700 39px/1.02 Arial,'Be Vietnam Pro',sans-serif;color:#111}
 .sheet tr.g8 td div{font-size:60px;line-height:1;color:#8B0A0A}
 .sheet tr.db td div{font-size:42px;color:#8B0A0A}
-.sheet tr.db th.g{font-size:16px}
+.sheet tr.db th.g{font-size:22px;color:#8B0A0A}
 .sheet tbody tr:nth-child(even) td,.sheet tbody tr:nth-child(even) th{background:#f2f2f2}
-.sheet table.c4 th.g{width:66px;font-size:13px}
+.sheet table.c4 th.g{width:42px;font-size:20px}
 .sheet table.c4 td div{font-size:30px}
 .sheet table.c4 tr.g8 td div{font-size:50px}
 .sheet table.c4 tr.db td div{font-size:31px}
@@ -367,6 +367,7 @@ main{max-width:1240px;margin:auto;padding:16px;display:grid;grid-template-column
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 {
+const SHORT={g8:'G8',g7:'G7',g6:'G6',g5:'G5',g4:'G4',g3:'G3',g2:'G2',g1:'G1',db:'ĐB'};
 const AMT={g8:'100.000đ',g7:'200.000đ',g6:'400.000đ',g5:'1 triệu',g4:'3 triệu',g3:'10 triệu',g2:'15 triệu',g1:'30 triệu',db:'2 tỷ'};
 const TEN={g8:'Giải tám',g7:'Giải bảy',g6:'Giải sáu',g5:'Giải năm',g4:'Giải tư',g3:'Giải ba',g2:'Giải nhì',g1:'Giải nhất',db:'Giải Đặc Biệt'};
 const P=[['G8','g8',1,2],['G7','g7',1,3],['G6','g6',3,4],['G5','g5',1,4],['G4','g4',7,5],['G3','g3',2,5],['G2','g2',1,5],['G1','g1',1,5],['ĐB','db',1,6]];
@@ -407,8 +408,8 @@ function renderSheet(){
   $('s-info').innerHTML=(ph0?'<span class="ph">ĐT/Zalo: '+esc(ph0)+'</span>':'')+(ad0?'<span class="ad">Đ/c: '+esc(ad0)+'</span>':'');
   const kh=khs();
   $('s-tab').className=ds.length>3?'c4':'';
-  $('s-head').innerHTML='<tr><th class="g" style="color:#1550c8;font:700 15px \'Times New Roman\',serif">'+THU[wd(cur)]+'</th>'+ds.map(n=>`<th>${esc(n)}</th>`).join('')+'</tr><tr class="kh"><th class="g">'+dd+'/'+m+'/'+y+'</th>'+ds.map((_,i)=>`<th>${esc(kh[i]||'')||'&nbsp;'}</th>`).join('')+'</tr>';
-  $('s-body').innerHTML=P.map(([lb,k,n,dg])=>`<tr class="${k}"><th class="g">${TEN[k]}<small>${AMT[k]}</small></th>${ds.map((_,i)=>'<td>'+Array.from({length:n},(_,j)=>`<div>${esc(val(i,k,j).v)||'&nbsp;'}</div>`).join('')+'</td>').join('')}</tr>`).join('');
+  $('s-head').innerHTML='<tr><th class="g" style="color:#1550c8;font:700 17px \'Times New Roman\',serif">'+['CN','T2','T3','T4','T5','T6','T7'][wd(cur)]+'</th>'+ds.map(n=>`<th>${esc(n)}</th>`).join('')+'</tr><tr class="kh"><th class="g" style="font-size:12px">'+dd+'/'+m+'</th>'+ds.map((_,i)=>`<th>${esc(kh[i]||'')||'&nbsp;'}</th>`).join('')+'</tr>';
+  $('s-body').innerHTML=P.map(([lb,k,n,dg])=>`<tr class="${k}"><th class="g">${SHORT[k]}</th>${ds.map((_,i)=>'<td>'+Array.from({length:n},(_,j)=>`<div>${esc(val(i,k,j).v)||'&nbsp;'}</div>`).join('')+'</td>').join('')}</tr>`).join('');
 }
 function all(){$('date').value=cur;$('phone').value=st.phone;$('addr').value=st.addr;$('paper').value=(st.paper==='a4x2'?'a4l2':st.paper)||'a4';$('style').value=st.style||'';applyStyle();renderDais();renderForm();renderSheet()}
 async function loadRem(dt){
@@ -780,7 +781,7 @@ function renderTK(name,R,rows){
   $('tk-hist').innerHTML=`<div class="card" style="padding:12px"><h3>Sổ kết quả ${esc(name)}</h3><div class="scroll"><table class="hist"><thead><tr><th>Ngày</th><th>Giải ĐB</th><th>Giải nhất</th><th>Lô tô (2 số cuối)</th></tr></thead><tbody>${rows.map((x,i)=>`<tr><td>${THU[wd(x.date)]}<br>${fmt(x.date)}</td><td class="db">${(x.r.db||[]).join(' ')}</td><td>${(x.r[k1]||[]).join(' ')}</td><td class="lt">${tails[i].slice().sort().join(' ')}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 
-const VER='20261218095647';
+const VER='20261223091413';
 setInterval(async()=>{try{const m=nowMin();if(m>=16*60+5&&m<19*60+30)return;if(document.querySelector('#pdlg[open]')||document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
   const v=(await fetch('version.txt?'+Date.now()).then(r=>r.text())).trim();if(v&&v!==VER)location.reload()}catch(e){}},300000);
 if(!location.hash){const m=nowMin();if(m>=REG.mn.win[0]&&m<REG.mn.win[1])history.replaceState(null,'','#truc-tiep')}
