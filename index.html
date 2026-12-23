@@ -770,12 +770,15 @@ function fetchFast(reg){return new Promise(res=>{
   const tm=setTimeout(()=>fin(false),6000);s.onload=()=>fin(true);s.onerror=()=>fin(false);
   s.src=LIVEHOST[liveHost]+'/xstt/'+LIVEJS[reg][0]+'.js?t='+Date.now();document.head.appendChild(s)})}
 
-const busyL={};
+const busyL={},slowAt={};
 async function pullLive(reg){
   if(busyL[reg])return;busyL[reg]=1;
   mnAt[reg]=Date.now();
   try{
-    let p=await fetchFast(reg);if(!p)p=await fetchDay(reg,today());const prev=live[reg];
+    let p=await fetchFast(reg);
+    if((!p||!p.full)&&Date.now()-(slowAt[reg]||0)>25000){slowAt[reg]=Date.now();try{const q=await fetchDay(reg,today());if(!p||q.got>p.got)p=q}catch(e){}}
+    if(!p){busyL[reg]=0;return}
+    const prev=live[reg];
     p.confirmed=!!(p.full&&prev&&prev.full&&prev.date===p.date&&same(prev.data,p.data));
     if(prev&&prev.confirmed&&prev.date===p.date&&!p.full){p.confirmed=true;p.full=true;p.data=prev.data;p.got=prev.got}
     live[reg]=p;
@@ -832,7 +835,7 @@ function renderTK(name,R,rows){
   $('tk-hist').innerHTML=`<div class="card" style="padding:12px"><h3>Sổ kết quả ${esc(name)}</h3><div class="scroll"><table class="hist"><thead><tr><th>Ngày</th><th>Giải ĐB</th><th>Giải nhất</th><th>Lô tô (2 số cuối)</th></tr></thead><tbody>${rows.map((x,i)=>`<tr><td>${THU[wd(x.date)]}<br>${fmt(x.date)}</td><td class="db">${(x.r.db||[]).join(' ')}</td><td>${(x.r[k1]||[]).join(' ')}</td><td class="lt">${tails[i].slice().sort().join(' ')}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 
-const VER='20261223093701';
+const VER='20261223093943';
 setInterval(async()=>{try{const m=nowMin();if(m>=16*60+5&&m<19*60+30)return;if(document.querySelector('#pdlg[open]')||document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
   const v=(await fetch('version.txt?'+Date.now()).then(r=>r.text())).trim();if(v&&v!==VER)location.reload()}catch(e){}},300000);
 if(!location.hash){const m=nowMin();if(m>=REG.mn.win[0]&&m<REG.mn.win[1])history.replaceState(null,'','#truc-tiep')}
