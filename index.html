@@ -429,7 +429,7 @@ function renderSheet(){
   $('s-date').textContent='KẾT QUẢ XỔ SỐ MIỀN NAM';$('s-dbox').innerHTML='<b>'+dd+'/'+m+'</b><small>'+y+'</small>';
   const ph0=st.phone||(typeof info!=='undefined'&&info.phone)||'',ad0=st.addr||(typeof info!=='undefined'&&info.addr)||'';const infoTxt=[ph0&&('ĐT/Zalo: '+ph0),ad0&&('Đ/c: '+ad0)].filter(Boolean).join(' • ');
   $('s-info').innerHTML=[ph0?'Đổi thưởng tại quầy: <b>'+esc(ph0)+'</b>':'',ad0?'Đ/c: '+esc(ad0):''].filter(Boolean).join(' • ');
-  const vt=ph0?'<div class="vt"><span>Đổi số trúng tại quầy</span><b>'+esc(ph0)+'</b></div>':'';
+  const vt=ph0?'<div class="vt"><span>Đổi số trúng tận nơi</span><b>'+esc(ph0)+'</b></div>':'';
   const kh=khs();
   $('s-tab').className=ds.length>3?'c4':'';
   $('s-head').innerHTML='<tr><th class="g">'+['CN','T.Hai','T.Ba','T.Tư','T.Năm','T.Sáu','T.Bảy'][wd(cur)]+'</th>'+ds.map(n=>`<th>${esc(n)}</th>`).join('')+'</tr><tr class="kh"><th class="g">'+dd+'/'+m+'</th>'+ds.map((_,i)=>`<th>${esc(kh[i]||'')||'&nbsp;'}</th>`).join('')+'</tr>';
@@ -805,7 +805,7 @@ function renderTK(name,R,rows){
   $('tk-hist').innerHTML=`<div class="card" style="padding:12px"><h3>Sổ kết quả ${esc(name)}</h3><div class="scroll"><table class="hist"><thead><tr><th>Ngày</th><th>Giải ĐB</th><th>Giải nhất</th><th>Lô tô (2 số cuối)</th></tr></thead><tbody>${rows.map((x,i)=>`<tr><td>${THU[wd(x.date)]}<br>${fmt(x.date)}</td><td class="db">${(x.r.db||[]).join(' ')}</td><td>${(x.r[k1]||[]).join(' ')}</td><td class="lt">${tails[i].slice().sort().join(' ')}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 
-const VER='20261223093002';
+const VER='20261223093217';
 setInterval(async()=>{try{const m=nowMin();if(m>=16*60+5&&m<19*60+30)return;if(document.querySelector('#pdlg[open]')||document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
   const v=(await fetch('version.txt?'+Date.now()).then(r=>r.text())).trim();if(v&&v!==VER)location.reload()}catch(e){}},300000);
 if(!location.hash){const m=nowMin();if(m>=REG.mn.win[0]&&m<REG.mn.win[1])history.replaceState(null,'','#truc-tiep')}
