@@ -775,23 +775,26 @@ function fetchFast(reg){return new Promise(res=>{
 
 const busyL={},slowAt={},cfAt={};
 setInterval(()=>{const r=ttReg||curLive();if(cfAt[r]&&!$('v-truc-tiep').hidden)renderTT()},500);
-async function pullLive(reg){
-  if(busyL[reg])return;busyL[reg]=1;
-  mnAt[reg]=Date.now();
+function scheduleConfirm(reg){if(cfAt[reg]&&cfAt[reg]>Date.now())return;cfAt[reg]=Date.now()+5000;setTimeout(()=>{cfAt[reg]=0;pullLive(reg,true)},5000)}
+async function pullLive(reg,force){
+  if(busyL[reg]){if(force)setTimeout(()=>pullLive(reg,true),800);return}
+  busyL[reg]=1;mnAt[reg]=Date.now();
   try{
     let p=await fetchFast(reg);
-    if((!p||!p.full)&&Date.now()-(slowAt[reg]||0)>25000){slowAt[reg]=Date.now();try{const q=await fetchDay(reg,today());if(!p||q.got>p.got)p=q}catch(e){}}
-    if(!p){busyL[reg]=0;return}
+    if((!p||!p.full)&&(force||Date.now()-(slowAt[reg]||0)>25000)){slowAt[reg]=Date.now();try{const q=await fetchDay(reg,today());if(!p||q.got>p.got)p=q}catch(e){}}
     const prev=live[reg];
-    p.confirmed=!!(p.full&&prev&&prev.full&&prev.date===p.date&&same(prev.data,p.data));
-    if(prev&&prev.confirmed&&prev.date===p.date&&!p.full){p.confirmed=true;p.full=true;p.data=prev.data;p.got=prev.got}
+    if(p&&prev&&prev.date===p.date){
+      if(prev.confirmed&&(!p.full||same(prev.data,p.data))){busyL[reg]=0;return}
+      if(prev.full&&!prev.confirmed&&!p.full){scheduleConfirm(reg);if((ttReg||curLive())===reg)renderTT();busyL[reg]=0;return}
+    }
+    if(!p){busyL[reg]=0;return}
+    p.confirmed=!!(p.full&&prev&&prev.full&&!prev.confirmed&&prev.date===p.date&&same(prev.data,p.data));
     live[reg]=p;
     if(p.full&&!p.confirmed){
-      if(!cfAt[reg]||cfAt[reg]<Date.now()-1000){cfAt[reg]=Date.now()+5000;setTimeout(()=>{cfAt[reg]=0;pullLive(reg)},5000)}
-      if(reg==='mn'&&location.hash!=='#truc-tiep'){ttReg='mn';location.hash='truc-tiep'}else if(!ttReg&&curLive()!==reg)ttReg=reg;
-      window.scrollTo(0,0);
+      scheduleConfirm(reg);
+      if(!(prev&&prev.full)){if(reg==='mn'&&location.hash!=='#truc-tiep'){ttReg='mn';location.hash='truc-tiep'}window.scrollTo(0,0)}
     }
-    if(p.confirmed&&!(prev&&prev.confirmed)){useDay(p);if(reg==='mn')document.title='✔ Đã xổ xong – In vé dò | Vé số Minh Ngọc 7'}
+    if(p.confirmed){cfAt[reg]=0;useDay(p);if(reg==='mn')document.title='✔ Đã xổ xong – In vé dò | Vé số Minh Ngọc 7'}
     if((ttReg||curLive())===reg)renderTT();
   }catch(e){}
   busyL[reg]=0;
@@ -843,7 +846,7 @@ function renderTK(name,R,rows){
   $('tk-hist').innerHTML=`<div class="card" style="padding:12px"><h3>Sổ kết quả ${esc(name)}</h3><div class="scroll"><table class="hist"><thead><tr><th>Ngày</th><th>Giải ĐB</th><th>Giải nhất</th><th>Lô tô (2 số cuối)</th></tr></thead><tbody>${rows.map((x,i)=>`<tr><td>${THU[wd(x.date)]}<br>${fmt(x.date)}</td><td class="db">${(x.r.db||[]).join(' ')}</td><td>${(x.r[k1]||[]).join(' ')}</td><td class="lt">${tails[i].slice().sort().join(' ')}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 
-const VER='20261223094435';
+const VER='20261223095043';
 setInterval(async()=>{try{const m=nowMin();if(m>=16*60+5&&m<19*60+30)return;if(document.querySelector('#pdlg[open]')||document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
   const v=(await fetch('version.txt?'+Date.now()).then(r=>r.text())).trim();if(v&&v!==VER)location.reload()}catch(e){}},300000);
 if(!location.hash){const m=nowMin();if(m>=REG.mn.win[0]&&m<REG.mn.win[1])history.replaceState(null,'','#truc-tiep')}
